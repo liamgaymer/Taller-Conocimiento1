@@ -1,0 +1,111 @@
+-- 1. V_InventarioPorTienda:
+
+-- tabla vistas 
+DROP VIEW IF EXISTS V_InventarioPorTienda;
+
+CREATE VIEW V_InventarioPorTienda AS
+SELECT 
+    nombre_tienda,
+    nombre_prenda,
+    talla,
+    cantidad
+FROM inventario
+ORDER BY nombre_tienda, nombre_prenda;
+
+SELECT * FROM V_InventarioPorTienda;
+
+-- 2. V_ColeccionesActivas: 
+
+DESCRIBE colecciones;
+
+-- vista
+DROP VIEW IF EXISTS V_ColeccionesActivas;
+
+CREATE VIEW V_ColeccionesActivas AS
+SELECT
+    c.codigo_coleccion,
+    c.nombre AS nombre_coleccion,
+    c.temporada,
+    c.concepto,
+    p.nombre_prenda,
+    p.linea
+FROM colecciones c
+JOIN prendas p ON p.linea = c.temporada;
+
+SELECT * FROM V_ColeccionesActivas;
+
+SELECT * FROM colecciones;
+SELECT * FROM prendas;
+
+-- 3. V_EstadisticasVentas: 
+
+SHOW TABLES;
+
+-- ventas
+DROP VIEW IF EXISTS V_EstadisticasVentas;
+
+CREATE VIEW V_EstadisticasVentas AS
+SELECT
+    tienda,
+    fecha_venta,
+    SUM(monto) AS total_ventas,
+    COUNT(id_venta) AS cantidad_ventas
+FROM ventas
+GROUP BY tienda, fecha_venta;
+
+-- datos de prueba
+INSERT INTO ventas (id_venta, tienda, fecha_venta, monto) 
+VALUES (10, 'Tienda Centro', '2025-01-10', 150.00);
+INSERT INTO ventas (id_venta, tienda, fecha_venta, monto) 
+VALUES (11, 'Tienda Norte', '2025-01-11', 250.00);
+INSERT INTO ventas (id_venta, tienda, fecha_venta, monto) 
+VALUES (12, 'Tienda Sur', '2025-01-12', 100.00)
+
+SELECT * FROM ventas;
+SELECT * FROM V_EstadisticasVentas;
+
+-- 4. V_OrdenesProduccionActivas: 
+
+DESCRIBE ordenesproduccion;
+
+ALTER TABLE ordenesproduccion ADD COLUMN estado VARCHAR(50);
+UPDATE ordenesproduccion SET estado = 'En proceso';
+
+--- Crear la vista
+DROP VIEW IF EXISTS V_OrdenesProduccionActivas;
+
+CREATE VIEW V_OrdenesProduccionActivas AS
+SELECT
+    id_orden,
+    detalle_prenda,
+    fecha_orden,
+    estado
+FROM ordenesproduccion
+WHERE estado = 'En proceso';
+
+SELECT * FROM V_OrdenesProduccionActivas;
+
+-- 5. V_RendimientoTalleres: 
+
+DESCRIBE talleres;
+
+-- columnas de rendimiento
+
+ALTER TABLE talleres ADD COLUMN tiempo_entrega INT;
+ALTER TABLE talleres ADD COLUMN calidad VARCHAR(50);
+ 
+--Crear la vista
+DROP VIEW IF EXISTS V_RendimientoTalleres;
+
+CREATE VIEW V_RendimientoTalleres AS
+SELECT
+    t.nombre_taller,
+    t.ubicacion,
+    t.tiempo_entrega,
+    t.calidad,
+    o.detalle_prenda,
+    o.fecha_orden
+FROM talleres t
+JOIN ordenesproduccion o ON t.id_orden = o.id_orden;
+
+SELECT * FROM V_RendimientoTalleres;

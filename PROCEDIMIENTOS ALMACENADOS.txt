@@ -1,0 +1,170 @@
+
+-- 1. CrearNuevaColeccion: 
+
+USE fashiondb;
+
+-- Agregar la tabla
+ALTER TABLE Colecciones ADD COLUMN temporada VARCHAR(50);
+ALTER TABLE Colecciones ADD COLUMN concepto TEXT;
+
+-- Crear el procedimiento
+DROP PROCEDURE IF EXISTS CrearNuevaColeccion;
+
+DELIMITER //
+
+CREATE PROCEDURE CrearNuevaColeccion(
+    IN p_codigo    VARCHAR(10),
+    IN p_nombre    VARCHAR(100),
+    IN p_temporada VARCHAR(50),
+    IN p_concepto  TEXT
+)
+BEGIN
+    INSERT INTO Colecciones (codigo_coleccion, nombre, temporada, concepto)
+    VALUES (p_codigo, p_nombre, p_temporada, p_concepto);
+END//
+
+DELIMITER ;
+
+DESCRIBE Colecciones;
+
+CALL CrearNuevaColeccion('C010', 'Brisa de Verano', 'Verano 2025', 'Inspirada en playas');
+
+SELECT * FROM Colecciones;
+
+-- 2. RegistrarDiseñoPrenda: 
+
+SHOW TABLES;
+DESCRIBE Prendas;
+
+DESCRIBE materiales;
+
+DROP PROCEDURE IF EXISTS RegistrarDiseñoPrenda;
+
+DELIMITER //
+
+CREATE PROCEDURE RegistrarDiseñoPrenda(
+    IN p_id_prenda       INT,
+    IN p_nombre_prenda   VARCHAR(100),
+    IN p_linea           VARCHAR(50),
+    IN p_id_material     INT,
+    IN p_nombre_material VARCHAR(100),
+    IN p_composicion     VARCHAR(255)
+)
+BEGIN
+    INSERT INTO prendas (id_prenda, nombre_prenda, linea)
+    VALUES (p_id_prenda, p_nombre_prenda, p_linea);
+
+    INSERT INTO materiales (id_material, nombre_material, composicion)
+    VALUES (p_id_material, p_nombre_material, p_composicion);
+END//
+
+DELIMITER ;
+
+CALL RegistrarDiseñoPrenda(
+    11, 'Blusa Primaveral', 'Casual',
+    6, 'Algodón Pima', '100% Algodón'
+);
+
+SELECT * FROM prendas;
+SELECT * FROM materiales;
+
+
+-- 3. GenerarOrdenProduccion: 
+
+--ver la estructura de tu tabla
+
+DESCRIBE ordenesproduccion;
+
+DROP PROCEDURE IF EXISTS GenerarOrdenProduccion;
+
+DELIMITER //
+
+CREATE PROCEDURE GenerarOrdenProduccion(
+    IN p_id_orden      INT,
+    IN p_detalle_prenda VARCHAR(100),
+    IN p_fecha_orden   DATE
+)
+BEGIN
+    INSERT INTO ordenesproduccion (id_orden, detalle_prenda, fecha_orden)
+    VALUES (p_id_orden, p_detalle_prenda, p_fecha_orden);
+END//
+
+DELIMITER ;
+
+CALL GenerarOrdenProduccion(
+    2, 'Blusa Primaveral talla M', '2025-01-15'
+);
+
+SELECT * FROM ordenesproduccion;
+
+-- 4. AsignarTallerConfeccion: 
+
+-- ver la estructura de tu tabla
+DESCRIBE patrones;
+DESCRIBE inventario;
+
+-- talleres
+CREATE TABLE talleres (
+    id_taller     INT PRIMARY KEY,
+    nombre_taller VARCHAR(100),
+    ubicacion     VARCHAR(100),
+    id_orden      INT,
+    FOREIGN KEY (id_orden) REFERENCES ordenesproduccion(id_orden)
+);
+
+-- procedimiento
+DROP PROCEDURE IF EXISTS AsignarTallerConfeccion;
+
+DELIMITER //
+
+CREATE PROCEDURE AsignarTallerConfeccion(
+    IN p_id_taller     INT,
+    IN p_nombre_taller VARCHAR(100),
+    IN p_ubicacion     VARCHAR(100),
+    IN p_id_orden      INT
+)
+BEGIN
+    INSERT INTO talleres (id_taller, nombre_taller, ubicacion, id_orden)
+    VALUES (p_id_taller, p_nombre_taller, p_ubicacion, p_id_orden);
+END//
+
+DELIMITER ;
+
+Usarlo
+CALL AsignarTallerConfeccion(
+    1, 'Taller El Hielo', 'Medellin', 2
+);
+
+SELECT * FROM talleres;
+
+-  5. ActualizarInventarioTienda: 
+
+DESCRIBE inventario;DESCRIBE inventario;
+
+ALTER TABLE inventario ADD COLUMN nombre_tienda VARCHAR(100);
+ALTER TABLE inventario ADD COLUMN cantidad INT;
+
+-- procedimiento
+DROP PROCEDURE IF EXISTS ActualizarInventarioTienda;
+
+DELIMITER //
+
+CREATE PROCEDURE ActualizarInventarioTienda(
+    IN p_id_prenda     INT,
+    IN p_nombre_prenda VARCHAR(100),
+    IN p_talla         VARCHAR(5),
+    IN p_nombre_tienda VARCHAR(100),
+    IN p_cantidad      INT
+)
+BEGIN
+    INSERT INTO inventario (id_prenda, nombre_prenda, talla, nombre_tienda, cantidad)
+    VALUES (p_id_prenda, p_nombre_prenda, p_talla, p_nombre_tienda, p_cantidad);
+END//
+
+DELIMITER ;
+
+CALL ActualizarInventarioTienda(
+    10, 'Blusa Primaveral', 'M', 'Tienda Centro', 50
+);
+
+SELECT * FROM inventario;
